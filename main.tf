@@ -282,9 +282,10 @@ resource "aws_sqs_queue_redrive_allow_policy" "dlq" {
   queue_url = aws_sqs_queue.dlq[0].url
   redrive_allow_policy = jsonencode(merge(
     {
-      redrivePermission = "byQueue",
-      sourceQueueArns   = [aws_sqs_queue.this[0].arn]
+      redrivePermission = var.dlq_redrive_permission
     },
+    # Amazon SQS accepts source queues only together with `byQueue`
+    { for k, v in { sourceQueueArns = [aws_sqs_queue.this[0].arn] } : k => v if var.dlq_redrive_permission == "byQueue" },
     var.dlq_redrive_allow_policy)
   )
 }

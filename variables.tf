@@ -240,6 +240,12 @@ variable "dlq_redrive_allow_policy" {
   default     = {}
 }
 
+variable "dlq_redrive_permission" {
+  description = "Which source queues can use the dead letter queue: `allowAll`, `byQueue` (only the queue of this module) or `denyAll`"
+  type        = string
+  default     = "byQueue"
+}
+
 variable "dlq_sqs_managed_sse_enabled" {
   description = "Boolean to enable server-side encryption (SSE) of message content with SQS-owned encryption keys"
   type        = bool
