@@ -1,5 +1,9 @@
 # AWS SQS Terraform module
 
+**This repository is a test copy for the modulestf tooling. Do not use it.** Its pull requests, branches and tags are test data, and any of them can be reset or deleted at any time. Use the original module, [terraform-aws-modules/terraform-aws-sqs](https://github.com/terraform-aws-modules/terraform-aws-sqs), and report issues and send changes there.
+
+The code is a copy of version 5.2.3 (commit [41bedbc](https://github.com/terraform-aws-modules/terraform-aws-sqs/commit/41bedbc519680ed5bcdb3884f713b05110dab27e)) by its authors, under the same Apache 2.0 license. Changed here: this notice, the removed release, stale and lock workflows, the event and permissions of the pull request title workflow, and the module name option of the wrapper hook.
+
 Terraform module which creates SQS resources on AWS.
 
 [![SWUbanner](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/banner2-direct.svg)](https://github.com/vshymanskyy/StandWithUkraine/blob/main/docs/README.md)
