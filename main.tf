@@ -26,7 +26,8 @@ locals {
   name        = try(trimsuffix(var.name, ".fifo"), "")
   static_name = var.fifo_queue ? "${local.name}.fifo" : local.name
 
-  # High throughput needs both arguments set together
+  # perMessageGroupId is allowed only when the deduplication scope is messageGroup
+  # https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SetQueueAttributes.html (read 2027-01-02)
   deduplication_scope   = var.fifo_throughput_mode == "high" ? "messageGroup" : var.deduplication_scope
   fifo_throughput_limit = var.fifo_throughput_mode == "high" ? "perMessageGroupId" : var.fifo_throughput_limit
 }
@@ -50,6 +51,21 @@ resource "aws_sqs_queue" "this" {
   receive_wait_time_seconds         = var.receive_wait_time_seconds
   sqs_managed_sse_enabled           = var.kms_master_key_id != null ? null : var.sqs_managed_sse_enabled
   visibility_timeout_seconds        = var.visibility_timeout_seconds
+
+  lifecycle {
+    precondition {
+      condition     = var.fifo_throughput_mode != "high" || var.fifo_queue
+      error_message = "fifo_throughput_mode = \"high\" requires fifo_queue = true. Got fifo_queue = ${var.fifo_queue}."
+    }
+
+    precondition {
+      condition = var.fifo_throughput_mode != "high" || (
+        coalesce(var.deduplication_scope, "messageGroup") == "messageGroup" &&
+        coalesce(var.fifo_throughput_limit, "perMessageGroupId") == "perMessageGroupId"
+      )
+      error_message = "With fifo_throughput_mode = \"high\", deduplication_scope must be null or messageGroup and fifo_throughput_limit must be null or perMessageGroupId. Got deduplication_scope = ${jsonencode(var.deduplication_scope)}, fifo_throughput_limit = ${jsonencode(var.fifo_throughput_limit)}."
+    }
+  }
 
   tags = var.tags
 }
@@ -189,6 +205,16 @@ resource "aws_sqs_queue" "dlq" {
   receive_wait_time_seconds         = try(coalesce(var.dlq_receive_wait_time_seconds, var.receive_wait_time_seconds), null)
   sqs_managed_sse_enabled           = local.dlq_kms_master_key_id != null ? null : local.dlq_sqs_managed_sse_enabled
   visibility_timeout_seconds        = try(coalesce(var.dlq_visibility_timeout_seconds, var.visibility_timeout_seconds), null)
+
+  lifecycle {
+    precondition {
+      condition = var.fifo_throughput_mode != "high" || (
+        coalesce(var.dlq_deduplication_scope, "messageGroup") == "messageGroup" &&
+        coalesce(var.dlq_fifo_throughput_limit, "perMessageGroupId") == "perMessageGroupId"
+      )
+      error_message = "With fifo_throughput_mode = \"high\", dlq_deduplication_scope must be null or messageGroup and dlq_fifo_throughput_limit must be null or perMessageGroupId. Got dlq_deduplication_scope = ${jsonencode(var.dlq_deduplication_scope)}, dlq_fifo_throughput_limit = ${jsonencode(var.dlq_fifo_throughput_limit)}."
+    }
+  }
 
   tags = merge(var.tags, var.dlq_tags)
 }

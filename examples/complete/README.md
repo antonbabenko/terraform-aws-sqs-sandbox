@@ -3,7 +3,7 @@
 Configuration in this directory creates:
 
 - Queue using module default settings
-- FIFO (first-in, first-out) queue
+- FIFO (first-in, first-out) queue with high throughput mode and a dead-letter queue
 - Unencrypted queue (encryption disabled)
 - Queue encrypted with customer managed KMS key
 - Queue encrypted with default SQS SSE (server-side encryption) w/ separate dead-letter queue

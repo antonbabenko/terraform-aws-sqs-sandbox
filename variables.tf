@@ -54,6 +54,12 @@ variable "fifo_throughput_mode" {
   description = "Throughput mode of the FIFO queue: `standard` or `high`. `high` sets `deduplication_scope` to `messageGroup` and `fifo_throughput_limit` to `perMessageGroupId`"
   type        = string
   default     = "standard"
+  nullable    = false
+
+  validation {
+    condition     = contains(["standard", "high"], var.fifo_throughput_mode)
+    error_message = "fifo_throughput_mode must be standard or high. Got: ${var.fifo_throughput_mode}."
+  }
 }
 
 variable "kms_data_key_reuse_period_seconds" {
